@@ -58,6 +58,11 @@ theme = 'puresuck'
   weight = 18
 
 [[menus.main]]
+  name = '留言板'
+  pageRef = '/guestbook'
+  weight = 19
+
+[[menus.main]]
   name = '关于'
   url = '/about/'
   weight = 20
