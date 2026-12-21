@@ -1,6 +1,7 @@
 # Hugo build output
 public/
 resources/_gen/
+data/generated/d2/
 
 # Hugo lock file
 .hugo_build.lock

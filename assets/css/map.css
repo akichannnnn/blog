@@ -1,0 +1,138 @@
+#atlas {
+  --ink: #223834;
+  --muted: #647674;
+  --glass: #fffffff5;
+  --active: #eaf5ef;
+  --edge: #213e3517;
+  --accent: #197352;
+  --gap: 14px;
+  --size: 36px;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  height: clamp(440px, 64svh, 580px);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #eaf3f4;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  user-select: none;
+  &:fullscreen { height: 100%; width: 100%; border: 0; border-radius: 0; }
+  :root[data-theme=dark] & {
+    --ink: #e1ebe6;
+    --muted: #a5b4b1;
+    --glass: #192427f5;
+    --active: #244538;
+    --edge: #d4f9ef21;
+    --accent: #86dbba;
+    background: #101e2b;
+  }
+  &[data-view=satellite] {
+    background: radial-gradient(ellipse closest-side, #112940, #030914 115%);
+  }
+  [hidden], &[data-view=standard] .satellite, &[data-view=satellite] .standard,
+  &:fullscreen #fullscreen svg:first-child, &:not(:fullscreen) #fullscreen svg:last-child { display: none !important; }
+  [data-status="居住过"] { --mark: #158260; }
+  [data-status="旅游过"] { --mark: #447fd8; }
+  [data-status="路过"] { --mark: #d79432; }
+  [data-status="正在居住"] { --mark: #dc546b; }
+
+  button {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font: inherit; color: inherit; border: 0; padding: 0;
+    cursor: pointer; background: none; border-radius: 7px;
+    transition: color .16s, background-color .16s;
+  }
+  button:disabled { opacity: .4; cursor: default; }
+  button:enabled:hover, #spin[aria-pressed=true] { background: var(--active); color: var(--accent); }
+  button:focus-visible, a:focus-visible { outline-offset: -2px; }
+  .icon { font-size: 18px; }
+  .surface {
+    background: var(--glass); box-shadow: 0 3px 16px #142f3014, 0 1px 3px #142f3014;
+    border: 1px solid var(--edge); border-radius: 11px;
+  }
+  #map, #flights { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #map { isolation: isolate; font-family: var(--font); color: var(--ink); }
+  #flights { pointer-events: none; }
+  .view-switch { display: flex; position: absolute; left: var(--gap); top: var(--gap); padding: 3px; }
+  .view-switch button { width: 74px; height: 30px; color: var(--muted); font-weight: 500; }
+  .view-switch button[aria-pressed=true] { background: var(--accent); color: var(--card); }
+  #fullscreen {
+    position: absolute; top: var(--gap); right: var(--gap);
+    width: 38px; height: 38px;
+  }
+  .legend span::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--mark);
+  }
+  .legend {
+    display: flex; align-items: center; gap: 15px; position: absolute;
+    bottom: 28px; left: var(--gap); padding: 10px 13px; font-size: 12px;
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .map-controls { display: grid; gap: 7px; position: absolute; right: var(--gap); bottom: 28px; }
+  .map-controls .surface { padding: 2px; }
+  .map-controls button { width: var(--size); height: var(--size); }
+  .map-controls .icon { font-size: 20px; }
+  .credits {
+    position: absolute; bottom: 0; right: 0; display: flex; align-items: center; gap: 8px;
+    font-size: 10px; color: var(--muted); padding: 1px 6px; background: var(--glass); border-radius: 6px 0 0;
+  }
+  .credits summary { cursor: pointer; }
+  .credits .surface { position: absolute; right: 6px; bottom: 24px; padding: 10px 14px; font-size: 12px; }
+  .credits a { display: block; color: inherit; white-space: nowrap; border: none; }
+  .credits .surface a { padding: 5px 0; }
+  .credits a:hover { text-decoration: underline; }
+  #notice, noscript {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    padding: 12px 20px; text-align: center; min-width: 160px;
+  }
+  #map .place { width: 20px; height: 20px; border-radius: 50%; background: transparent; }
+  .place b {
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    padding: 4px 9px; font-weight: 600; border-radius: 7px;
+    color: white; font-size: 13px; background: var(--mark); white-space: nowrap;
+    box-shadow: 0 2px 6px #16382830; visibility: hidden; pointer-events: none;
+  }
+  .place.below b { bottom: auto; top: 100%; }
+  .place:is(:hover, :focus-visible) { z-index: 2; }
+  .place:is(:hover, :focus-visible) b { visibility: visible; }
+  @media (hover: none) {
+    .place.selected { z-index: 1; }
+    .place.selected b { visibility: visible; }
+  }
+  .place::after {
+    content: ''; box-sizing: border-box; height: 14px; width: 14px; border: 2px solid white;
+    border-radius: 50%; background: var(--mark);
+    box-shadow: 0 1px 3px #102e3c60, 0 0 0 3px color-mix(in srgb, var(--mark) 26%, transparent);
+  }
+  &.distant .place::after { width: 11px; height: 11px; }
+  .place:is(:hover, :focus-visible)::after { transform: scale(1.2); }
+  #map .maplibregl-marker-covered { visibility: hidden; }
+  .airport {
+    pointer-events: none; color: #c5ffff; font: 600 12px/1.2 var(--font); letter-spacing: .08em;
+    white-space: nowrap; overflow-wrap: normal;
+    text-shadow: 0 1px 2px #00111f, 0 -1px 2px #00111f, 0 0 5px #002c40;
+  }
+  .airport b {
+    position: absolute; top: -7px; left: -16px; width: 32px; font-weight: 700; text-align: center;
+  }
+  @container (width < 710px) {
+    &[data-view=satellite] .map-controls {
+      --size: 31px;
+      display: flex; right: 50%; transform: translateX(50%); bottom: 24px;
+    }
+    &[data-view=satellite] .map-controls .surface { display: flex; }
+  }
+  @container (width < 460px) {
+    .view-switch button { width: 61px; gap: 4px; font-size: 13px; }
+    .legend { left: 50%; transform: translateX(-50%); gap: 10px; padding: 9px 11px; }
+    .legend span { gap: 4px; }
+    .legend span::before { width: 8px; height: 8px; }
+    .map-controls { --size: 31px; bottom: 76px; gap: 5px; }
+    .map-controls #north { display: none; }
+    .airport { font-size: 11px; }
+  }
+}
+@media (max-width: 580px) { #atlas { --gap: 8px; height: clamp(414px, 57svh, 520px); } }

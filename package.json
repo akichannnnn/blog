@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "covers": "bun run scripts/prepare-covers.ts",
+    "diagrams": "bun run scripts/prepare-d2.ts",
     "dev": "rm -rf public && bun run scripts/dev.ts",
     "build": "bun run scripts/build.ts",
     "hooks:install": "git config core.hooksPath .githooks"

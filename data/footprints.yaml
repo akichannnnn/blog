@@ -1,0 +1,84 @@
+# 查代码示例：bun run scripts/map-regions.ts 长春 茨城 大宮 捷克 昆士兰
+# code 保留引号。用 airport 代替 code 时，只标记机场位置，不填色。
+# status 任选「居住过」「旅游过」「路过」「正在居住」。name 可省略，默认用当地名称。
+places:
+  - { code: "08", name: 茨城县, status: 正在居住 }
+
+  - { code: "220100", name: 长春市, status: 居住过 }
+  - { code: "13", name: 东京都, status: 居住过 }
+  - { code: "12", name: 千叶县, status: 居住过 }
+  - { code: "110000", name: 北京市, status: 居住过 }
+  - { code: "150100", name: 呼和浩特市, status: 居住过 }
+
+  - { code: "32203", name: 出云市, status: 旅游过 }
+  - { code: "31201", name: 鸟取市, status: 旅游过 }
+  - { code: "27100", name: 大阪市, status: 旅游过 }
+  - { code: "29201", name: 奈良市, status: 旅游过 }
+  - { code: "33100", name: 冈山市, status: 旅游过 }
+  - { code: "04100", name: 仙台市, status: 旅游过 }
+  - { code: "DE-09564000", name: 纽伦堡, status: 旅游过 }
+  - { code: "CZ", name: 捷克, status: 旅游过 }
+  - { code: "DE-06412000", name: 法兰克福, status: 旅游过 }
+  - { code: "14130", name: 川崎市, status: 旅游过 }
+  - { code: "14100", name: 横滨市, status: 旅游过 }
+  - { code: "210100", name: 沈阳市, status: 旅游过 }
+  - { code: "230100", name: 哈尔滨市, status: 旅游过 }
+  - { code: "310000", name: 上海市, status: 旅游过 }
+  - { code: "440300", name: 深圳市, status: 旅游过 }
+  - { code: "440100", name: 广州市, status: 旅游过 }
+  - { code: "440400", name: 珠海市, status: 旅游过 }
+  - { code: "450100", name: 南宁市, status: 旅游过 }
+  - { code: "370200", name: 青岛市, status: 旅游过 }
+  - { code: "370100", name: 济南市, status: 旅游过 }
+  - { code: "23100", name: 名古屋市, status: 旅游过 }
+  - { code: "26100", name: 京都市, status: 旅游过 }
+  - { code: "210200", name: 大连市, status: 旅游过 }
+  - { code: "420100", name: 武汉市, status: 旅游过 }
+  - { code: "AU-QLD", name: 昆士兰州, status: 旅游过 }
+  - { code: "120000", name: 天津市, status: 旅游过 }
+
+  - { code: "430100", name: 长沙市, status: 路过 }
+  - { code: "22100", name: 静冈市, status: 路过 }
+  - { code: "31202", name: 米子市, status: 路过 }
+  - { code: "11103", name: 大宫区, status: 路过 }
+  - { airport: SWA, name: 揭阳潮汕机场, status: 路过 }
+  - { code: "320100", name: 南京市, status: 路过 }
+
+# 航路及跨洲足迹的地球初始朝向 [经度, 纬度]。
+globe: [99, 29]
+
+# 每行是一条航线，填写起降机场的 IATA 三字码。
+# 不展示航线时改为 routes: []。可在 airports 里补充或覆盖机场坐标。
+# airports:
+#   CGQ: [125.685, 43.9962]
+routes:
+  - [PKX, CGQ]
+  - [CGQ, NRT]
+  - [HND, PKX]
+  - [CGQ, TAO]
+  - [PEK, CGQ]
+  - [CAN, CGQ]
+  - [PVG, CGQ]
+  - [TNA, CGQ]
+  - [CDG, NUE]
+  - [CDG, PEK]
+  - [CGQ, NKG]
+  - [CGQ, SZX]
+  - [CGQ, WUH]
+  - [CNS, NRT]
+  - [CSX, SWA]
+  - [HND, CAN]
+  - [IZO, NGO]
+  - [MUC, CDG]
+  - [NKG, ZUH]
+  - [NNG, TAO]
+  - [NRT, CAN]
+  - [NRT, PVG]
+  - [OKJ, HND]
+  - [PEK, HND]
+  - [PKX, CSX]
+  - [SWA, ZUH]
+  - [SZX, HGH]
+  - [SZX, SHA]
+  - [TAO, SZX]
+  - [ZUH, TNA]

@@ -1,0 +1,80 @@
+{{- $cfg := hugo.Data.footprints -}}
+{{- $airports := os.ReadFile "static/map/airports.json" | transform.Unmarshal -}}
+{{- $points := dict -}}
+{{- range $cfg.routes -}}
+  {{- if ne (len .) 2 }}{{ errorf "footprints.yaml 每条航线需要两个机场三字码" }}{{ end -}}
+  {{- range . -}}
+    {{- $coords := or (index ($cfg.airports | default dict) .) (index $airports .) -}}
+    {{- if not $coords }}{{ errorf "footprints.yaml 中未找到机场 %q，请检查三字码或补充坐标" . }}{{ end -}}
+    {{- $points = merge $points (dict . $coords) -}}
+  {{- end -}}
+{{- end -}}
+{{- $statuses := slice "居住过" "旅游过" "路过" "正在居住" -}}
+{{- range $cfg.places -}}
+  {{- if not (in $statuses .status) }}{{ errorf "footprints.yaml 中 %v 的状态 %q 无效" .code .status }}{{ end -}}
+  {{- if .airport -}}
+    {{- if .code }}{{ errorf "footprints.yaml 中 %q 不能同时指定 airport 和 code" .name }}{{ end -}}
+    {{- $coords := or (index ($cfg.airports | default dict) .airport) (index $airports .airport) -}}
+    {{- if not $coords }}{{ errorf "footprints.yaml 中未找到机场 %q" .airport }}{{ end -}}
+    {{- $points = merge $points (dict .airport $coords) -}}
+  {{- else if ne (printf "%T" .code) "string" -}}
+    {{- errorf "footprints.yaml 中的行政区代码 %v 请加双引号" .code -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $css := resources.Get "css/map.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ "map/vendor/maplibre-gl.css" | relURL }}">
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<section id="atlas" data-view="standard" data-assets="{{ "map/" | relURL }}" aria-label="足迹地图">
+  <div id="map" aria-label="互动世界地图"></div>
+  <canvas id="flights" aria-hidden="true" hidden></canvas>
+  <div class="view-switch surface" role="group" aria-label="地图内容">
+    <button data-mode="standard" aria-pressed="true">{{ partial "map-icon.html" "map" }}足迹</button>
+    <button data-mode="satellite" aria-pressed="false">{{ partial "map-icon.html" "plane" }}航路</button>
+  </div>
+  <button class="surface" id="fullscreen" aria-label="全屏" title="全屏" hidden>
+    {{ partial "map-icon.html" "full" }}{{ partial "map-icon.html" "exit" }}
+  </button>
+  <div class="legend surface standard" aria-label="足迹图例">
+    {{ range $statuses }}
+      <span data-status="{{ . }}">{{ . }}</span>
+    {{ end }}
+  </div>
+  <div class="map-controls" role="group" aria-label="视角控制">
+    <div class="surface satellite">
+      <button id="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转">{{ partial "map-icon.html" "spin" }}</button>
+    </div>
+    <div class="surface">
+      <button id="north" aria-label="恢复正北俯视" title="恢复正北俯视">
+        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path fill="#d36156" d="m12 1 5 11H7Z"/><path fill="currentColor" d="m12 23 5-11H7Z"/></svg>
+      </button>
+      <button id="overview" aria-label="回到初始视角" title="回到初始视角">{{ partial "map-icon.html" "locate" }}</button>
+    </div>
+    <div class="surface">
+      <button id="zoom-in" aria-label="放大" title="放大">{{ partial "map-icon.html" "plus" }}</button>
+      <button id="zoom-out" aria-label="缩小" title="缩小">{{ partial "map-icon.html" "minus" }}</button>
+    </div>
+  </div>
+  <div class="credits">
+    <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+    <details>
+      <summary>地图数据</summary>
+      <div class="surface">
+        <a href="{{ "map/WORLD.md" | relURL }}">Natural Earth · OurAirports</a>
+        <a href="{{ "map/SOURCES.md" | relURL }}">Overture Maps Foundation</a>
+        <a href="{{ "map/JAPAN.md" | relURL }}">国土交通省・ricewin（加工）</a>
+        <a href="{{ "map/GERMANY.md" | relURL }}">德国市界 · Overture Maps</a>
+        <a href="{{ "map/AUSTRALIA.md" | relURL }}">澳大利亚州界</a>
+        <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">NASA Earth Observatory · Blue Marble</a>
+        <a href="https://nasa-gibs.github.io/gibs-api-docs/">NASA GIBS</a>
+        <a href="{{ "map/vendor/LICENSE.txt" | relURL }}">MapLibre GL JS</a>
+      </div>
+    </details>
+  </div>
+  <div id="notice" class="surface" role="status" hidden></div>
+  <noscript>请启用 JavaScript 以浏览足迹地图。</noscript>
+</section>
+<script type="application/json" id="footprints">{{ merge $cfg (dict "airports" $points) | jsonify | safeJS }}</script>
+{{ $opts := dict "minify" hugo.IsProduction "target" "es2022" "format" "esm" }}
+{{ $js := resources.Get "js/map/index.js" | js.Build $opts | fingerprint }}
+<script type="module" src="{{ $js.RelPermalink }}"></script>

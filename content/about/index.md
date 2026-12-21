@@ -31,6 +31,10 @@ title: 关于
 | 邮箱           | arisu@ieee.org                      |
 | GitHub       | https://github.com/AkiChannnnn      |
 
+## 足迹
+
+{{< footprints >}}
+
 ## 设备
 | Key          | Value                               |
 |--------------|-------------------------------------|
@@ -57,4 +61,5 @@ title: 关于
 [PureSuck](https://github.com/MoXiaoXi233/PureSuck-theme)   (AkiChan Modified)- MIT 
 
 [bestdori-api](https://github.com/WindowsSov8forUs/bestdori-api)  (AkiChan Modified) - MIT 
+
 [Waline](https://github.com/walinejs/waline)  - GPL-2.0 

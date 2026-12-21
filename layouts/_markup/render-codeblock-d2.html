@@ -1,0 +1,35 @@
+{{- $source := strings.TrimSpace (replace .Inner "\r\n" "\n") -}}
+{{- $id := crypto.SHA256 $source -}}
+{{- $path := printf "diagrams/%s.svg" $id -}}
+{{- $alt := .Attributes.alt | default "D2 图表" -}}
+{{- with index (hugo.Data.generated.d2 | default dict) $id -}}
+  {{- $svg := resources.FromString $path .svg -}}
+  <figure>
+    <img src="{{ $svg.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async" data-zoom>
+  </figure>
+{{- else -}}
+  {{- if hugo.IsServer -}}
+    {{/* Hugo 可能先刷新文章，浏览器重连 LiveReload 时又错过 SVG 生成通知。 */}}
+    <figure>
+      <img hidden data-zoom alt="{{ $alt }}">
+      <figcaption role="status">正在生成 D2 图表…</figcaption>
+      <script>
+        (async (figure) => {
+          const img = figure.querySelector('img');
+          const status = figure.querySelector('figcaption');
+          for (const delay of [500, 500, 1000, 2000, 4000, 8000]) {
+            await new Promise(resolve => setTimeout(resolve, delay));
+            img.src = {{ $path | relURL }};
+            try { await img.decode(); } catch { continue; }
+            img.hidden = false;
+            status.remove();
+            return;
+          }
+          status.textContent = 'D2 图表尚未生成，请检查 bun run dev 的终端输出。';
+        })(document.currentScript.parentElement);
+      </script>
+    </figure>
+  {{- else -}}
+    {{- errorf "%s 缺少 D2 图表，请先运行 bun run diagrams" .Position -}}
+  {{- end -}}
+{{- end -}}
